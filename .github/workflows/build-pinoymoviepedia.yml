@@ -174,3 +174,5 @@ jobs:
           git add apk icon index.min.json index.json repo.json
           git commit -m "Publish PinoyMoviePedia release"
           git push
+
+# Re-run release build after signing secrets were configured.
