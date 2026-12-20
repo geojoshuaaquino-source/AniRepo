@@ -24,14 +24,20 @@ class PinoyMoviePedia : DooPlay(
 ) {
     override val supportsLatest = true
 
-    override fun popularAnimeRequest(page: Int) = GET("$baseUrl/release/2026/page/$page", headers)
+    override fun popularAnimeRequest(page: Int) = GET(
+        if (page == 1) "$baseUrl/release/2026/" else "$baseUrl/release/2026/page/$page",
+        headers,
+    )
 
     override fun popularAnimeSelector() = latestUpdatesSelector()
 
     override fun popularAnimeNextPageSelector() = latestUpdatesNextPageSelector()
 
     // The site's current release archive is /release/2026/, not the obsolete /ano/2024 path.
-    override fun latestUpdatesRequest(page: Int) = GET("$baseUrl/release/2026/page/$page", headers)
+    override fun latestUpdatesRequest(page: Int) = GET(
+        if (page == 1) "$baseUrl/release/2026/" else "$baseUrl/release/2026/page/$page",
+        headers,
+    )
 
     override val episodeMovieText = "Movie"
     override val episodeSeasonPrefix = "Season"
@@ -76,7 +82,6 @@ class PinoyMoviePedia : DooPlay(
     }
 
     private fun isSupportedPlayerUrl(url: String): Boolean {
-        val host = runCatching { okhttp3.HttpUrl.Companion.toHttpUrl }.getOrNull()
         return listOf("voe.sx", "streamhls.to", "abstream.to", "playmogo.com", "dood", "mixdrop")
             .any { url.contains(it, ignoreCase = true) }
     }
@@ -112,7 +117,7 @@ class PinoyMoviePedia : DooPlay(
             .execute().use { response ->
                 if (!response.isSuccessful) return@use null
                 val responseText = response.body.string()
-                Regex("\\\"embed_url\\\"\\s*:\\s*\\\"([^\\\"]+)\\\"")
+                Regex(""""embed_url"\s*:\s*"([^"]+)"""")
                     .find(responseText)?.groupValues?.get(1)
                     ?.replace("\\\\/", "/")
                     ?.replace("\\\\", "")
