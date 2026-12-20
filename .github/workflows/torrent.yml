@@ -132,7 +132,7 @@ jobs:
           combined = [entry for entry in existing if entry["pkg"] not in added_packages]
           combined.extend(additions)
           root.write_text(json.dumps(combined, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-          Path("index.json").write_text(json.dumps(combined, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          Path("index.json").write_text(json.dumps(combined, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           print(f"Published combined AniRepo catalog: {len(combined)} extensions")
           PY
 
