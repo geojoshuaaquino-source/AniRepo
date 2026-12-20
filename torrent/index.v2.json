@@ -7,6 +7,130 @@
   },
   "iconUrl": null,
   "extensionList": {
-    "extensions": []
+    "extensions": [
+      {
+        "name": "Torrentio (Torrent / Debrid)",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.torrentio",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/apk/aniyomi-all.torrentio-v16.14.apk",
+          "iconUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/icon/eu.kanade.tachiyomi.animeextension.all.torrentio.png"
+        },
+        "extensionLib": "16",
+        "versionCode": 14,
+        "versionName": "16.14",
+        "contentWarning": "SAFE",
+        "isTorrent": true,
+        "sources": [
+          {
+            "id": 3688044905832724625,
+            "name": "Torrentio (Torrent / Debrid)",
+            "language": "all",
+            "homeUrl": "https://torrentio.strem.fun",
+            "mirrorUrls": [],
+            "message": null
+          }
+        ]
+      },
+      {
+        "name": "Torrentio Anime (Torrent / Debrid)",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.torrentioanime",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/apk/aniyomi-all.torrentioanime-v16.26.apk",
+          "iconUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/icon/eu.kanade.tachiyomi.animeextension.all.torrentioanime.png"
+        },
+        "extensionLib": "16",
+        "versionCode": 26,
+        "versionName": "16.26",
+        "contentWarning": "SAFE",
+        "isTorrent": true,
+        "sources": [
+          {
+            "id": 7490206640756700883,
+            "name": "Torrentio Anime (Torrent / Debrid)",
+            "language": "all",
+            "homeUrl": "https://torrentio.strem.fun",
+            "mirrorUrls": [],
+            "message": null
+          }
+        ]
+      },
+      {
+        "name": "PTorrent (Torrent)",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.ptorrent",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/apk/aniyomi-all.ptorrent-v16.7.apk",
+          "iconUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/icon/eu.kanade.tachiyomi.animeextension.all.ptorrent.png"
+        },
+        "extensionLib": "16",
+        "versionCode": 7,
+        "versionName": "16.7",
+        "contentWarning": "NSFW",
+        "isTorrent": true,
+        "sources": [
+          {
+            "id": 2514899426758091629,
+            "name": "PTorrent (Torrent)",
+            "language": "all",
+            "homeUrl": "https://www.ptorrents.com",
+            "mirrorUrls": [],
+            "message": null
+          }
+        ]
+      },
+      {
+        "name": "Nyaa (Torrent)",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.nyaatorrent",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/apk/aniyomi-all.nyaatorrent-v16.8.apk",
+          "iconUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/icon/eu.kanade.tachiyomi.animeextension.all.nyaatorrent.png"
+        },
+        "extensionLib": "16",
+        "versionCode": 8,
+        "versionName": "16.8",
+        "contentWarning": "MIXED",
+        "isTorrent": true,
+        "sources": [
+          {
+            "id": 5310001068353260432,
+            "name": "Nyaa (Torrent)",
+            "language": "all",
+            "homeUrl": "https://nyaa.si",
+            "mirrorUrls": [],
+            "message": null
+          },
+          {
+            "id": 9136480360798112194,
+            "name": "Nyaa Sukebei (Torrent)",
+            "language": "all",
+            "homeUrl": "https://sukebei.nyaa.si",
+            "mirrorUrls": [],
+            "message": null
+          }
+        ]
+      },
+      {
+        "name": "Hentai Torrent (Torrent)",
+        "packageName": "eu.kanade.tachiyomi.animeextension.all.hentaitorrent",
+        "resources": {
+          "apkUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/apk/aniyomi-all.hentaitorrent-v16.7.apk",
+          "iconUrl": "https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/icon/eu.kanade.tachiyomi.animeextension.all.hentaitorrent.png"
+        },
+        "extensionLib": "16",
+        "versionCode": 7,
+        "versionName": "16.7",
+        "contentWarning": "NSFW",
+        "isTorrent": true,
+        "sources": [
+          {
+            "id": 5093529078954574163,
+            "name": "Hentai Torrent (Torrent)",
+            "language": "all",
+            "homeUrl": "https://www.hentaitorrents.com",
+            "mirrorUrls": [],
+            "message": null
+          }
+        ]
+      }
+    ]
   }
 }
