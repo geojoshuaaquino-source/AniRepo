@@ -63,6 +63,25 @@ jobs:
                   1,
               )
           common.write_text(content)
+
+          settings = Path("upstream/settings.gradle.kts")
+          settings_text = settings.read_text()
+          if "loadAllIndividualExtensions()" not in settings_text:
+              raise SystemExit("Expected upstream extension loader was not found")
+          settings_text = settings_text.replace(
+              "loadAllIndividualExtensions()",
+              'include(":src:en:pinoymoviepedia2")',
+              1,
+          )
+          settings_text = settings_text.replace(
+              'File(rootDir, "lib").eachDir { include("lib:\${it.name}") }',
+              'include(":lib:unpacker")\ninclude(":lib:playlist-utils")\ninclude(":lib:dood-extractor")\ninclude(":lib:mixdrop-extractor")\ninclude(":lib:voe-extractor")\ninclude(":lib:universal-extractor")',
+          )
+          settings_text = settings_text.replace(
+              'File(rootDir, "lib-multisrc").eachDir { include("lib-multisrc:\${it.name}") }',
+              'include(":lib-multisrc:dooplay")',
+          )
+          settings.write_text(settings_text)
           PY
 
       - name: Build debug APK
@@ -132,6 +151,7 @@ jobs:
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {gsub(":", "", $2); print tolower($2)}' signer.txt)"
           EXPECTED="19e952958b2455f6aa679d651c05220f56eb14be0e47d64ec71b400a23da4977"
           test "$ACTUAL" = "$EXPECTED"
+          rm -f apk/aniyomi-en.pinoymoviepedia2-v*.apk
           cp "$APK" apk/
 
       - name: Generate extension index and icon
