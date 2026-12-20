@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "extension/**"
+      - "scripts/**"
       - ".github/workflows/build-pinoymoviepedia.yml"
 
 permissions:
@@ -48,13 +49,13 @@ jobs:
           cp -a extension/PinoyMoviePedia/. upstream/src/en/pinoymoviepedia2/
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("upstream/common.gradle")
-          s = p.read_text()
+          common = Path("upstream/common.gradle")
+          content = common.read_text()
           old = "theme.baseVersionCode + overrideVersionCode"
           new = "theme.baseVersionCode + project.ext.overrideVersionCode"
-          if old not in s:
+          if old not in content:
               raise SystemExit("Expected common.gradle versionCode expression was not found")
-          p.write_text(s.replace(old, new))
+          common.write_text(content.replace(old, new))
           PY
 
       - name: Build debug APK
@@ -63,27 +64,27 @@ jobs:
           CI: "true"
         run: ./gradlew --no-daemon :src:en:pinoymoviepedia2:assembleDebug
 
-      - name: Verify APK and package identity
-        id: apk
+      - name: Verify debug APK and package identity
+        id: debug
         run: |
           APK="$(find upstream/src/en/pinoymoviepedia2/build/outputs/apk/debug -name '*.apk' -print -quit)"
           test -n "$APK"
-          SDK_BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
-          PACKAGE="$("$SDK_BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          PACKAGE="$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
           test "$PACKAGE" = "eu.kanade.tachiyomi.animeextension.en.pinoymoviepedia2"
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
           echo "package=$PACKAGE" >> "$GITHUB_OUTPUT"
           ls -lh "$APK"
 
-      - name: Upload build artifact
+      - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: pinoymoviepedia-debug
-          path: ${{ steps.apk.outputs.apk }}
+          path: ${{ steps.debug.outputs.apk }}
           if-no-files-found: error
           retention-days: 14
 
-      - name: Prepare release signing
+      - name: Check release signing secrets
         id: signing
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -95,34 +96,50 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are not configured; debug build is available as an artifact."
           fi
 
       - name: Build signed release APK
         if: steps.signing.outputs.ready == 'true'
         working-directory: upstream
         env:
-          CI: "true"
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           ALIAS: ${{ secrets.ALIAS }}
+          CI: "true"
         run: |
-          echo "${{ secrets.SIGNING_KEY }}" | base64 --decode > signingkey.jks
+          printf '%s' "$SIGNING_KEY" | base64 --decode > signingkey.jks
+          chmod 600 signingkey.jks
           ./gradlew --no-daemon :src:en:pinoymoviepedia2:assembleRelease
-          rm -f signingkey.jks
 
-      - name: Publish signed APK and index
+      - name: Verify and stage signed APK
         if: steps.signing.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          FINGERPRINT: "19e952958b2455f6aa679d651c05220f56eb14be0e47d64ec71b400a23da4977"
         run: |
-          mkdir -p apk icon
+          mkdir -p apk
           APK="$(find upstream/src/en/pinoymoviepedia2/build/outputs/apk/release -name '*.apk' -print -quit)"
           test -n "$APK"
-          SDK_BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
-          "$SDK_BUILD_TOOLS/apksigner" verify --verbose "$APK"
-          "$SDK_BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee cert.txt
-          echo "Release APK built. Publishing step will be enabled after the certificate fingerprint is confirmed."
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee signer.txt
+          ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {gsub(":", "", $2); print tolower($2)}' signer.txt)"
+          EXPECTED="19e952958b2455f6aa679d651c05220f56eb14be0e47d64ec71b400a23da4977"
+          test "$ACTUAL" = "$EXPECTED"
           cp "$APK" apk/
-          echo "A signed APK was produced; fingerprint validation is required before feed publication."
+
+      - name: Generate extension index and icon
+        if: steps.signing.outputs.ready == 'true'
+        run: |
+          INSPECTOR_URL="$(curl -fsSL https://api.github.com/repos/komikku-app/aniyomi-extensions-inspector/releases/latest | python3 -c 'import json,sys; print(json.load(sys.stdin)["assets"][0]["browser_download_url"])')"
+          curl -fsSL "$INSPECTOR_URL" -o Inspector.jar
+          java -jar Inspector.jar apk output.json tmp
+          python3 scripts/create-index.py
+
+      - name: Publish APK and index to AniRepo
+        if: steps.signing.outputs.ready == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apk icon index.min.json index.json repo.json
+          git commit -m "Publish PinoyMoviePedia release"
+          git push
