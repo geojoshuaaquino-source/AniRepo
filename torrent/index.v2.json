@@ -1,0 +1,12 @@
+{
+  "name": "AniRepo Torrent Extensions",
+  "badgeLabel": "ART",
+  "signingKey": "8c7243d02be2ed14234e1eaa6d806bde2512ad9c7863d6baf3c28577a022e383",
+  "contact": {
+    "website": "https://github.com/geojoshuaaquino-source/AniRepo"
+  },
+  "iconUrl": null,
+  "extensionList": {
+    "extensions": []
+  }
+}
