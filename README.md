@@ -1,6 +1,6 @@
-# AniRepo — PinoyMoviePedia
+# AniRepo — 
 
-A standalone Animiru/Anikku extension repository containing a separately packaged PinoyMoviePedia source.
+A standalone Animiru/Anikku extension 
 
 ## Add to Animiru
 
