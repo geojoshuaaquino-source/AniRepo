@@ -139,7 +139,7 @@ jobs:
           ALIAS: ${{ secrets.ALIAS }}
           CI: "true"
         run: |
-          printf '%s' "$SIGNING_KEY" | base64 --decode > signingkey.jks
+          printf '%s' "$SIGNING_KEY" | tr -d '\r\n ' | base64 --decode > signingkey.jks
           chmod 600 signingkey.jks
           ./gradlew --no-daemon :src:en:pinoymoviepedia2:assembleRelease
 
@@ -153,7 +153,7 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee signer.txt
           ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {gsub(":", "", $2); print tolower($2)}' signer.txt)"
-          EXPECTED="19e952958b2455f6aa679d651c05220f56eb14be0e47d64ec71b400a23da4977"
+          EXPECTED="8c7243d02be2ed14234e1eaa6d806bde2512ad9c7863d6baf3c28577a022e383"
           test "$ACTUAL" = "$EXPECTED"
           rm -f apk/aniyomi-en.pinoymoviepedia2-v*.apk
           cp "$APK" apk/
