@@ -119,8 +119,8 @@ class PinoyMoviePedia : DooPlay(
                 val responseText = response.body.string()
                 Regex(""""embed_url"\s*:\s*"([^"]+)"""")
                     .find(responseText)?.groupValues?.get(1)
-                    ?.replace("\\\\/", "/")
-                    ?.replace("\\\\", "")
+                    ?.replace("\\/", "/")
+                    ?.replace("\\", "")
                     ?.takeIf(String::isNotBlank)
                     ?: responseText.takeIf { it.startsWith("http") }
             }
