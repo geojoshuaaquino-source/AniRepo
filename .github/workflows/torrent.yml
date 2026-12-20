@@ -115,7 +115,26 @@ jobs:
           done
 
       - name: Generate repository indexes
-        run: python3 torrent/scripts/generate_index.py
+        run: |
+          python3 torrent/scripts/generate_index.py
+          mkdir -p apk icon
+          cp torrent/apk/*.apk apk/
+          cp torrent/icon/*.png icon/
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("index.min.json")
+          torrent = Path("torrent/index.min.json")
+          existing = json.loads(root.read_text(encoding="utf-8"))
+          additions = json.loads(torrent.read_text(encoding="utf-8"))
+          added_packages = {entry["pkg"] for entry in additions}
+          combined = [entry for entry in existing if entry["pkg"] not in added_packages]
+          combined.extend(additions)
+          root.write_text(json.dumps(combined, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+          Path("index.json").write_text(json.dumps(combined, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print(f"Published combined AniRepo catalog: {len(combined)} extensions")
+          PY
 
       - name: Upload built APKs as workflow artifacts
         uses: actions/upload-artifact@v4
@@ -129,7 +148,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add torrent/apk torrent/icon torrent/index.json torrent/index.min.json torrent/index.v2.json
+          git add apk icon index.json index.min.json torrent/apk torrent/icon torrent/index.json torrent/index.min.json torrent/index.v2.json
           if git diff --cached --quiet; then
             echo "No feed changes to publish."
             exit 0
