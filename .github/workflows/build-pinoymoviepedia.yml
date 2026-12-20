@@ -59,7 +59,7 @@ jobs:
           if "def extensionVersionOverride" not in content:
               content = content.replace(
                   "android {",
-                  "def extensionVersionOverride = project.ext.has('overrideVersionCode') ? project.ext.get('overrideVersionCode') : 0\\n\\nandroid {",
+                  "def extensionVersionOverride = project.ext.has('overrideVersionCode') ? project.ext.get('overrideVersionCode') : 0\n\nandroid {",
                   1,
               )
           common.write_text(content)
