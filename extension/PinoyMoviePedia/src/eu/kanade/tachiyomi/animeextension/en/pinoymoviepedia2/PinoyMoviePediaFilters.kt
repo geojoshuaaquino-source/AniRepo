@@ -6,9 +6,9 @@ import eu.kanade.tachiyomi.animesource.model.AnimeFilterList
 object PinoyMoviePediaFilters {
     open class UriPartFilter(
         displayName: String,
-        private val values: Array<Pair<String, String>>,
-    ) : AnimeFilter.Select<String>(displayName, values.map { it.first }.toTypedArray()) {
-        fun toUriPart() = values[state].second
+        private val uriParts: Array<Pair<String, String>>,
+    ) : AnimeFilter.Select<String>(displayName, uriParts.map { it.first }.toTypedArray()) {
+        fun toUriPart() = uriParts[state].second
     }
 
     private inline fun <reified T> AnimeFilterList.asUriPart(): String =
