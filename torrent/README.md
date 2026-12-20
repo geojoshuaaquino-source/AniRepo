@@ -10,7 +10,7 @@ A separate Animiru-compatible feed for the torrent-named sources recreated from 
 - Nyaa (Torrent)
 - Hentai Torrent (NSFW)
 
-All five are built against Extensions-lib v16. The feed marks torrent providers with `isTorrent: true`; Animiru must support torrent extensions and have its torrent handling enabled.
+All five are built against Extensions-lib v16. The CI workflow installs Android SDK packages using space-separated package names. The feed marks torrent providers with `isTorrent: true`; Animiru must support torrent extensions and have its torrent handling enabled.
 
 ## Add to Animiru
 
