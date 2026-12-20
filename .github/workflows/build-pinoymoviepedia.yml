@@ -66,21 +66,25 @@ jobs:
 
           settings = Path("upstream/settings.gradle.kts")
           settings_text = settings.read_text()
-          if "loadAllIndividualExtensions()" not in settings_text:
-              raise SystemExit("Expected upstream extension loader was not found")
-          settings_text = settings_text.replace(
-              "loadAllIndividualExtensions()",
+          settings_lines = settings_text.splitlines()
+          settings_lines = [
+              line for line in settings_lines
+              if line.strip() != "loadAllIndividualExtensions()"
+              and 'File(rootDir, "lib").eachDir' not in line
+              and 'File(rootDir, "lib-multisrc").eachDir' not in line
+          ]
+          core_index = settings_lines.index('include(":core")')
+          settings_lines[core_index + 1:core_index + 1] = [
               'include(":src:en:pinoymoviepedia2")',
-              1,
-          )
-          settings_text = settings_text.replace(
-              'File(rootDir, "lib").eachDir { include("lib:\${it.name}") }',
-              'include(":lib:unpacker")\ninclude(":lib:playlist-utils")\ninclude(":lib:dood-extractor")\ninclude(":lib:mixdrop-extractor")\ninclude(":lib:voe-extractor")\ninclude(":lib:universal-extractor")',
-          )
-          settings_text = settings_text.replace(
-              'File(rootDir, "lib-multisrc").eachDir { include("lib-multisrc:\${it.name}") }',
+              'include(":lib:unpacker")',
+              'include(":lib:playlist-utils")',
+              'include(":lib:dood-extractor")',
+              'include(":lib:mixdrop-extractor")',
+              'include(":lib:voe-extractor")',
+              'include(":lib:universal-extractor")',
               'include(":lib-multisrc:dooplay")',
-          )
+          ]
+          settings_text = "\n".join(settings_lines) + "\n"
           settings.write_text(settings_text)
           PY
 
