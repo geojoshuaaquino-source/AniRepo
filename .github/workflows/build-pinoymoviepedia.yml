@@ -52,10 +52,17 @@ jobs:
           common = Path("upstream/common.gradle")
           content = common.read_text()
           old = "theme.baseVersionCode + overrideVersionCode"
-          new = "theme.baseVersionCode + project.ext.overrideVersionCode"
+          new = "theme.baseVersionCode + extensionVersionOverride"
           if old not in content:
               raise SystemExit("Expected common.gradle versionCode expression was not found")
-          common.write_text(content.replace(old, new))
+          content = content.replace(old, new)
+          if "def extensionVersionOverride" not in content:
+              content = content.replace(
+                  "android {",
+                  "def extensionVersionOverride = project.ext.has('overrideVersionCode') ? project.ext.get('overrideVersionCode') : 0\\n\\nandroid {",
+                  1,
+              )
+          common.write_text(content)
           PY
 
       - name: Build debug APK
