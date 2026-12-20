@@ -135,8 +135,11 @@ class PinoyMoviePedia : DooPlay(
         val params = PinoyMoviePediaFilters.getSearchParameters(filters)
         val path = when {
             params.genre.isNotBlank() -> {
-                if (params.genre == "ratings") "/ratings"
-                else "/genre/${params.genre}"
+                if (params.genre == "ratings") {
+                    "/ratings"
+                } else {
+                    "/genre/${params.genre}"
+                }
             }
             query.isNotBlank() -> "/?s=$query"
             else -> "/"
