@@ -27,7 +27,6 @@ patterns = {
     "nsfw": re.compile(r"'tachiyomi.animeextension.nsfw' value='([^']+)'"),
     "label": re.compile(r"^application-label:'([^']+)'", re.MULTILINE),
     "icon": re.compile(r"^application-icon-320:'([^']+)'", re.MULTILINE),
-    "language": re.compile(r"aniyomi-([^.]+)"),
 }
 
 entries = []
@@ -52,7 +51,10 @@ for apk in sorted(APK_DIR.glob("*.apk")):
     with ZipFile(apk) as archive:
         (ICON_DIR / f"{package}.png").write_bytes(archive.read(icon_path))
 
-    language = patterns["language"].search(apk.name).group(1)
+    language_match = re.search(r"aniyomi-([^.]+)", apk.name)
+    if not language_match:
+        raise SystemExit(f"Cannot determine language from APK filename: {apk.name}")
+    language = language_match.group(1)
     if len(sources) == 1 and sources[0]["lang"] not in {"all", "other"}:
         language = sources[0]["lang"]
 
