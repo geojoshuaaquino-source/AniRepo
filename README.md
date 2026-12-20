@@ -1,20 +1,16 @@
 # AniRepo
 
-Animiru/Anikku extension repository containing PinoyMoviePedia and a separate torrent-extension catalog.
+Animiru/Anikku extension repository containing PinoyMoviePedia and five torrent extensions.
 
 ## Add to Animiru
 
-Add the PinoyMoviePedia catalog:
+Add this single repository URL:
 
 `https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/index.min.json`
 
-Add the torrent-extension catalog separately:
+The catalog contains PinoyMoviePedia, Torrentio, Torrentio Anime, PTorrent, Nyaa, and Hentai Torrent. The torrent APKs are published individually under the repository's `apk/` directory, alongside their icons under `icon/`.
 
-`https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/torrent/index.min.json`
-
-The torrent catalog contains five individually published APKs. Do not use the GitHub Actions artifact ZIP as a repository URL.
-
-Repository metadata for the PinoyMoviePedia catalog: `https://raw.githubusercontent.com/geojoshuaaquino-source/AniRepo/main/repo.json`
+Do not add a ZIP file or a nested torrent feed URL.
 
 ## Package identity
 
@@ -25,8 +21,8 @@ The PinoyMoviePedia extension uses:
 ## Source and build
 
 - `extension/PinoyMoviePedia/` contains the maintained PinoyMoviePedia module.
-- `torrent/` contains the torrent-extension catalog, its APKs, icons, and index-generation script.
-- GitHub Actions builds and publishes the extensions.
+- `torrent/` contains the torrent-extension source catalog and build scripts.
+- GitHub Actions builds and publishes the extensions into the shared Animiru catalog.
 
 ## Signing
 
