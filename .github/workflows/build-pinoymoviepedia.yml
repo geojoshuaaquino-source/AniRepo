@@ -176,3 +176,5 @@ jobs:
           git push
 
 # Re-run release build after signing secrets were configured.
+
+# Rebuild using the current release signing certificate.
