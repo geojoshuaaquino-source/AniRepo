@@ -152,7 +152,7 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee signer.txt
-          ACTUAL="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {gsub(":", "", $2); print tolower($2)}' signer.txt)"
+          ACTUAL="$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]' | head -n1)"
           EXPECTED="8c7243d02be2ed14234e1eaa6d806bde2512ad9c7863d6baf3c28577a022e383"
           test "$ACTUAL" = "$EXPECTED"
           rm -f apk/aniyomi-en.pinoymoviepedia2-v*.apk
