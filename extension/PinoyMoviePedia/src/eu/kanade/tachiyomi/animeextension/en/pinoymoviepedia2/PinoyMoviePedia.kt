@@ -48,6 +48,8 @@ class PinoyMoviePedia : DooPlay(
     private val voeExtractor by lazy { VoeExtractor(client, headers) }
     private val universalExtractor by lazy { UniversalExtractor(client) }
 
+    override fun videoListSelector() = "iframe[src], iframe[data-src], iframe[data-lazy-src], ul#playeroptionsul li, li.dooplay_player_option"
+
     // The live site currently renders its players as iframes. Keep the older
     // DooPlay AJAX player list as a fallback for pages using the previous markup.
     override fun videoListParse(response: Response): List<Video> {
